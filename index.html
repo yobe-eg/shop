@@ -507,7 +507,7 @@ function cardHtml(p,i){
 }
 var IMGVER=Date.now();
 function setImg(el,src){var im=el.querySelector("img");if(!src){if(im&&im.parentNode)im.parentNode.removeChild(im);el.classList.remove("ld");var y0=el.querySelector(".y");if(y0)y0.style.display="";return}if(src.indexOf("data:")!==0){src=src+(src.indexOf("?")>-1?"&":"?")+"v="+IMGVER}if(!im){im=document.createElement("img");im.alt="";im.decoding="async";el.insertBefore(im,el.firstChild)}im.onload=function(){el.classList.add("ld")};im.src=src;if(im.complete&&im.naturalWidth)el.classList.add("ld");var y=el.querySelector(".y");if(y)y.style.display="none"}
-function loadImg(id,el){if(!id)return;if(IMG[id]!==undefined){setImg(el,IMG[id]);return}if(!db){setImg(el,"");return}db.ref("shop/img/"+id).once("value").then(function(sn){IMG[id]=sn.val()||"";setImg(el,IMG[id])}).catch(function(){})}
+function loadImg(id,el){if(!id)return;if(IMG[id]!==undefined){setImg(el,IMG[id]);return}if(!db){setImg(el,"");return}db.ref("shop/img/"+id).once("value").then(function(sn){var v=sn.val();if(v)IMG[id]=v;setImg(el,v||"")}).catch(function(){})}
 function toggleFav(id){if(FAV[id])delete FAV[id];else{FAV[id]=1;toast("اتضافت للمفضلة")}saveFav();$$(".hrt[data-id='"+id+"']").forEach(function(b){b.classList.toggle("on",!!FAV[id])})}
 $("#favBtn").onclick=function(){openFav()};
 function openFav(){
@@ -524,7 +524,7 @@ function openFav(){
 function openProd(id,opt){
   var p=S.products[id];if(!p)return;p.id=id;delete SUGG[id];
   var cs=p.colors||[],gimgs=[],gi=0;
-  function showGal(){var ph=$("#shP .ph");if(!ph||!gimgs.length)return;loadImg(gimgs[gi],ph);$$("#pg .gdot").forEach(function(b,j){b.classList.toggle("on",j===gi)});var L=$("#galL"),R=$("#galR");if(L)L.hidden=gimgs.length<2;if(R)R.hidden=gimgs.length<2}
+  function showGal(){var ph=$("#shP .ph");if(!ph||!gimgs.length)return;ph.setAttribute("data-img",gimgs[gi]);loadImg(gimgs[gi],ph);$$("#pg .gdot").forEach(function(b,j){b.classList.toggle("on",j===gi)});var L=$("#galL"),R=$("#galR");if(L)L.hidden=gimgs.length<2;if(R)R.hidden=gimgs.length<2}
   function setGal(ci){gimgs=colorGal(p,ci);gi=0;var g=$("#pg");if(g){g.hidden=gimgs.length<2;g.innerHTML=gimgs.length<2?"":gimgs.map(function(k,j){return "<button type='button' class='gdot"+(j?"":" on")+"' data-j='"+j+"' aria-label='صورة "+(j+1)+"'></button>"}).join("");$$(".gdot",g).forEach(function(b){b.onclick=function(){gi=+b.dataset.j;showGal()}})}showGal()}
   sel={id:id,size:colorSizes(p,0)[0]||"",color:cs[0]||"",qty:1};
   var out=p.badge==="out",pr=money(p.price),old=money(p.old),sale=old!=null&&pr!=null&&old>pr;

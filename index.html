@@ -258,6 +258,15 @@ footer .dsg{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);di
 .cat .ph img.cyc{will-change:opacity}
 @media (prefers-reduced-motion:reduce){.cat .ph img{transition:none!important}}
 </style>
+<style id="gal1">
+#shP .ph .gar{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;font:900 20px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7;padding:0}
+#shP .ph .gar.l{right:8px}#shP .ph .gar.r{left:8px}
+#shP .ph .gar[hidden]{display:none!important}
+#shP .gdots{display:flex;gap:6px;justify-content:center;align-items:center;margin:9px 0 3px}
+#shP .gdots[hidden]{display:none!important}
+#shP .gdot{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.3);cursor:pointer;transition:width .18s,background .18s}
+#shP .gdot.on{background:var(--ac);width:20px;border-radius:99px}
+</style>
 </head>
 <body><div id="yi" aria-hidden="true"><div class="p l"><span>YO</span></div><div class="p r"><span>BE</span></div></div>
 <div id="prog"></div><div id="glow"></div>
@@ -514,10 +523,12 @@ function openFav(){
 }
 function openProd(id,opt){
   var p=S.products[id];if(!p)return;p.id=id;delete SUGG[id];
-  var cs=p.colors||[];
+  var cs=p.colors||[],gimgs=[],gi=0;
+  function showGal(){var ph=$("#shP .ph");if(!ph||!gimgs.length)return;loadImg(gimgs[gi],ph);$$("#pg .gdot").forEach(function(b,j){b.classList.toggle("on",j===gi)});var L=$("#galL"),R=$("#galR");if(L)L.hidden=gimgs.length<2;if(R)R.hidden=gimgs.length<2}
+  function setGal(ci){gimgs=colorGal(p,ci);gi=0;var g=$("#pg");if(g){g.hidden=gimgs.length<2;g.innerHTML=gimgs.length<2?"":gimgs.map(function(k,j){return "<button type='button' class='gdot"+(j?"":" on")+"' data-j='"+j+"' aria-label='صورة "+(j+1)+"'></button>"}).join("");$$(".gdot",g).forEach(function(b){b.onclick=function(){gi=+b.dataset.j;showGal()}})}showGal()}
   sel={id:id,size:colorSizes(p,0)[0]||"",color:cs[0]||"",qty:1};
   var out=p.badge==="out",pr=money(p.price),old=money(p.old),sale=old!=null&&pr!=null&&old>pr;
-  $("#shP").innerHTML="<button class='x' id='xp'>×</button><div class='ph big' data-img='"+esc(id)+"'><span class='y'>Y</span><div class='tags'>"+(p.badge==="new"?"<span class='tag new'>جديد</span>":"")+(sale?"<span class='tag sale'>خصم "+Math.round((old-pr)*100/old)+"%</span>":"")+(out?"<span class='tag out'>خلص</span>":"")+"</div><button class='hrt"+(FAV[id]?" on":"")+"' id='hp' aria-label='مفضلة'>"+HEART+"</button></div><h3>"+esc(p.name)+"</h3>"+(p.code?"<div class='cd' style='text-align:start;font-size:13px'>كود القطعة: <bdi dir='ltr'>"+esc(p.code)+"</bdi></div>":"")+
+  $("#shP").innerHTML="<button class='x' id='xp'>×</button><div class='ph big' data-img='"+esc(id)+"'><span class='y'>Y</span><div class='tags'>"+(p.badge==="new"?"<span class='tag new'>جديد</span>":"")+(sale?"<span class='tag sale'>خصم "+Math.round((old-pr)*100/old)+"%</span>":"")+(out?"<span class='tag out'>خلص</span>":"")+"</div><button class='hrt"+(FAV[id]?" on":"")+"' id='hp' aria-label='مفضلة'>"+HEART+"</button><button type='button' class='gar l' id='galL' hidden aria-label='الصورة السابقة'>‹</button><button type='button' class='gar r' id='galR' hidden aria-label='الصورة التالية'>›</button></div><div class='gdots' id='pg' hidden></div><h3>"+esc(p.name)+"</h3>"+(p.code?"<div class='cd' style='text-align:start;font-size:13px'>كود القطعة: <bdi dir='ltr'>"+esc(p.code)+"</bdi></div>":"")+
    "<div style='display:flex;align-items:baseline;gap:10px'>"+(pr==null?"<span class='note'>السعر قريبًا</span>":"<span style='color:var(--ac);font-weight:900;font-size:22px'>"+pr+" جنيه</span>"+(sale?"<span style='color:var(--mut);text-decoration:line-through'>"+old+"</span>":""))+"</div>"+
    (out?"<div class='box'>القطعة دي خلصت حاليًا.</div>":
    "<div class='lbl'>المقاس</div><div class='opts' id='oz'>"+colorSizes(p,0).map(function(s,i){return "<button class='opt"+(i?"":" on")+"' data-v='"+esc(s)+"'>"+esc(s)+"</button>"}).join("")+"</div>"+
@@ -526,7 +537,7 @@ function openProd(id,opt){
   openOv("#ovP");
   $("#xp").onclick=function(){closeOv("#ovP")};
   $("#hp").onclick=function(){toggleFav(id);this.classList.toggle("on",!!FAV[id])};
-  loadImg(colorImg(id,0),$("#shP .ph"));
+  setGal(0);
   if(out)return;
   bindSize(p);bindOutfit(p);
   if(opt&&opt.size&&$("#szb")){setTimeout(function(){$("#szb").click();setTimeout(function(){var z=$("#szp");if(z)z.scrollIntoView({block:"start",behavior:"smooth"})},250)},400)}
@@ -535,8 +546,14 @@ function openProd(id,opt){
   function renderSizes(){var zs=colorSizes(p,(cs.indexOf(sel.color)<0?0:cs.indexOf(sel.color))),oz=$("#oz");if(!oz)return;oz.innerHTML=zs.map(function(x,i){return "<button class='opt"+(i?"":" on")+"' data-v='"+esc(x)+"'>"+esc(x)+"</button>"}).join("");sel.size=zs[0]||"";pick(oz,"size")}
   renderSizes();pick($("#oz"),"size");
   if($("#oc")){pick($("#oc"),"color");
-   $$("#oc .opt").forEach(function(b){b.addEventListener("click",function(){var i=cs.indexOf(b.dataset.v),k=colorImg(id,i<0?0:i),ph=$("#shP .ph");if(ph){ph.setAttribute("data-img",k);loadImg(k,ph)}renderSizes();refreshSz(p)})});
+   $$("#oc .opt").forEach(function(b){b.addEventListener("click",function(){var i=cs.indexOf(b.dataset.v);setGal(i<0?0:i);renderSizes();refreshSz(p)})});
    $$("#oc .csw").forEach(function(el){var k=el.dataset.csw,set=function(v){if(!v)return;el.style.backgroundImage="url('"+v+"')";el.classList.add('on2')};if(IMG[k])set(IMG[k]);else if(db)db.ref("shop/img/"+k).once("value").then(function(sn){var v=sn.val();if(v){IMG[k]=v;set(v)}}).catch(function(){})})}
+  var glL=$("#galL"),glR=$("#galR");
+  if(glL)glL.onclick=function(e){e.stopPropagation();if(gimgs.length<2)return;gi=(gi-1+gimgs.length)%gimgs.length;showGal()};
+  if(glR)glR.onclick=function(e){e.stopPropagation();if(gimgs.length<2)return;gi=(gi+1)%gimgs.length;showGal()};
+  var phB=$("#shP .ph"),gx=null;
+  if(phB){phB.addEventListener("touchstart",function(e){gx=e.touches[0].clientX},{passive:true});
+   phB.addEventListener("touchend",function(e){if(gx==null||gimgs.length<2)return;var dx=e.changedTouches[0].clientX-gx;gx=null;if(Math.abs(dx)<35)return;gi=(dx<0?gi+1:gi-1+gimgs.length)%gimgs.length;showGal()},{passive:true})}
   $("#add").onclick=function(){addCart(p);closeOv("#ovP");toast("اتضافت للسلة")};
   $("#buy").onclick=function(){var it=mkItem(p);closeOv("#ovP");openCart([it])};
   $("#res").onclick=function(){closeOv("#ovP");openReserve(p)};
@@ -792,6 +809,7 @@ function girlSvg(k,h){var cx=64,sh=18+6*k,c=22*k,wv=17*k,hp=24*k,F=function(n){r
  return "<svg viewBox='0 0 190 250' class='girl' role='img' aria-label='رسمة توضيحية للقياسات'>"+o+"</svg>"}
 function colorSizes(p,i){var cs=p.csizes||[],v=cs[i];if(Array.isArray(v))v=v.filter(function(x){return String(x).trim()});else if(typeof v==="string"&&v.trim())v=v.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean);else v=null;return (v&&v.length)?v:(p.sizes||[])}
 function colorImg(id,i){return i>0?id+"__c"+(i+1):id}
+function colorGal(p,i){var a=[colorImg(p.id,i)],g=(p.gal&&p.gal[i])||[];if(g&&!Array.isArray(g))g=Object.keys(g).sort(function(x,y){return x-y}).map(function(k){return g[k]});if(Array.isArray(g))a=a.concat(g.filter(Boolean));return a}
 function curSizes(p){var i=(p.colors||[]).indexOf(sel&&sel.color);return colorSizes(p,i<0?0:i)}
 function sizeKind(p,z0){var k=kindOf(p),z=z0||p.sizes||[];if(k==="shoes")return z.some(function(s){return /^\d{2}(\.\d)?$/.test(String(s).trim())})?"shoe":"";if(["inner","outer","bottom"].indexOf(k)<0)return "";return z.some(function(s){return szTok(s).some(function(t){return szIdx(t)>=0})})?"cloth":""}
 function sizeOk(p){if(!FT.size.on||p.badge==="out")return false;if(sizeKind(p,p.sizes))return true;var ok=false;(p.colors||[]).forEach(function(c,i){if(!ok&&sizeKind(p,colorSizes(p,i)))ok=true});return ok}

@@ -607,10 +607,21 @@ function openCart(x){if(x)BUY=x;
 function sendOrder(){
   var n=$("#on").value.trim(),p=$("#op").value.trim(),a=$("#oa").value.trim();
   if(!n||!p||!a){toast("اكتبي الاسم والموبايل والعنوان");return}
-  var T=total(),bd=bundDisc(),dc=discAmt(T.t),wv=whLive()&&USEW,wd=wv&&WH.prize!=="ship"?Math.round(T.t*(+WH.prize)/100):0,m="طلب جديد من موقع YOBE\n\n"+CL().map(function(c){return "• "+(c.code?"["+c.code+"] ":"")+c.name+" | مقاس "+c.size+" | لون "+c.color+" | عدد "+c.q+(c.price==null?"":" | "+c.price*c.q+" جنيه")}).join("\n")+
-   "\n\n"+(bd?"خصم الطقم: - "+bd+" جنيه\n":"")+(dc?"كود خصم: "+DISC.code+" (- "+dc+" جنيه)\n":"")+(wd?"كود العجلة: "+WH.code+" ("+whLabel(WH.prize)+") (- "+wd+" جنيه)\n":"")+(wv&&USEW&&WH.prize==="ship"?"كود العجلة: "+WH.code+" (شحن مجاني)\n":"")+"الإجمالي: "+(T.t===0&&T.miss?"السعر يتأكد مع المحل":(T.t-bd-dc-wd)+" جنيه"+(T.miss?" (+ قطع سعرها يتأكد)":""))+"\n\nالاسم: "+n+"\nالموبايل: "+p+"\nالعنوان: "+a;
-  window.open("https://wa.me/"+SHOP_WA+"?text="+encodeURIComponent(m),"_blank");
+  var L=CL();if(!L.length)return;
+  var T=total(),bd=bundDisc(),dc=discAmt(T.t),wv=whLive()&&USEW,wd=wv&&WH.prize!=="ship"?Math.round(T.t*(+WH.prize)/100):0;
+  var fin=(T.t===0&&T.miss)?null:(T.t-bd-dc-wd);
+  var AL="23456789ABCDEFGHJKMNPQRSTUVWXYZ",oid="YB-";for(var q=0;q<4;q++)oid+=AL.charAt(Math.floor(Math.random()*AL.length));
+  var m="طلب جديد من موقع YOBE\n\n"+L.map(function(c){return "• "+(c.code?"["+c.code+"] ":"")+c.name+" | مقاس "+c.size+" | لون "+c.color+" | عدد "+c.q+(c.price==null?"":" | "+c.price*c.q+" جنيه")}).join("\n")+
+   "\n\n"+(bd?"خصم الطقم: - "+bd+" جنيه\n":"")+(dc?"كود خصم: "+DISC.code+" (- "+dc+" جنيه)\n":"")+(wd?"كود العجلة: "+WH.code+" ("+whLabel(WH.prize)+") (- "+wd+" جنيه)\n":"")+(wv&&USEW&&WH.prize==="ship"?"كود العجلة: "+WH.code+" (شحن مجاني)\n":"")+"الإجمالي: "+(T.t===0&&T.miss?"السعر يتأكد مع المحل":(T.t-bd-dc-wd)+" جنيه"+(T.miss?" (+ قطع سعرها يتأكد)":""))+
+   "\n\nكود الطلب: "+oid+"\nالاسم: "+n+"\nالموبايل: "+p+"\nالعنوان: "+a;
+  var rec={ts:Date.now(),status:"new",name:n,phone:p,address:a,mode:"order",deposit:"",price:fin==null?"":fin,
+    product:L.map(function(c){return c.name+(c.q>1?" ×"+c.q:"")}).join(" + "),
+    productId:L[0].id,size:L.map(function(c){return c.size}).join("، "),color:L.map(function(c){return c.color}).join("، "),
+    items:L.map(function(c){return {id:c.id,code:c.code,name:c.name,size:c.size,color:c.color,q:c.q,price:c.price}}),shot:"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",code:oid};
+  var w=null;try{w=window.open("https://wa.me/"+SHOP_WA+"?text="+encodeURIComponent(m),"_blank")}catch(e){}
+  if(!w){try{location.href="https://wa.me/"+SHOP_WA+"?text="+encodeURIComponent(m)}catch(e){}}
   if(wv){WH.used=true;whSave();renderWheelCard()}
+  if(db){var tries=0;var save=function(){db.ref("shop/reservations/"+oid).set(rec).catch(function(){if(++tries<3)setTimeout(save,1200)})};save()}
 }
 function compress(file,max,q){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(file)})}
 function openReserve(p,C){

@@ -267,7 +267,6 @@ footer .dsg{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);di
 #shP .gdot{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.3);cursor:pointer;transition:width .18s,background .18s}
 #shP .gdot.on{background:var(--ac);width:20px;border-radius:99px}
 </style>
-<style>#newin{display:none!important}</style>
 </head>
 <body><div id="yi" aria-hidden="true"><div class="p l"><span>YO</span></div><div class="p r"><span>BE</span></div></div>
 <div id="prog"></div><div id="glow"></div>
@@ -434,10 +433,13 @@ function render(){
   $("#catGrid").innerHTML=secs.map(function(s){var ps=secProducts(s.id),cover=ps.filter(function(p){return p.badge!=="out"})[0]||ps[0],ids=(CYC_SECS[s.id]||CYC_NAMES.test(s.name||""))?ps.map(function(p){return p.id}).join(","):"";
     return "<div class='cat' data-s='"+esc(s.id)+"' data-ids='"+esc(ids)+"'><div class='ph' "+(cover?"data-img='"+esc(cover.id)+"'":"")+"><span class='y'>Y</span></div><div class='t'>"+esc(s.name)+"<small>"+ps.length+" قطعة</small></div></div>"}).join("");
   var nw=allProducts().filter(function(p){return p.badge==="new"});
-  $("#newin").style.display=nw.length?"":"none";
-  $("#car").innerHTML=nw.map(function(p,i){return cardHtml(p,i)}).join("");
+  var showNw=nw.length>0&&(!FT.newin||FT.newin.on!==false);
+  $("#newin").style.display=showNw?"":"none";
+  $("#car").innerHTML=showNw?nw.map(function(p,i){return cardHtml(p,i)}).join(""):"";
+  var _da=document.querySelector("a.tr[href=\"#cats\"],a.tr[href=\"#newin\"]");if(_da)_da.setAttribute("href",showNw?"#newin":"#cats");
+  var NI=showNw?3:2;
   $("#secs").innerHTML=secs.map(function(s,si){
-    var ps=secProducts(s.id),n=si+2;
+    var ps=secProducts(s.id),n=si+NI;
     return "<section class='blk' id='s-"+esc(s.id)+"' data-sec='"+esc(s.id)+"'><div class='hh'><span class='n'>"+(n<10?"0":"")+n+"</span><h2>"+esc(s.name)+"</h2><span class='c'>"+ps.length+" قطعة</span></div>"+(ps.length?"<div class='grid'>"+ps.map(function(p,i){return cardHtml(p,i%4)}).join("")+"</div>":"<div class='empty'>قريبًا</div>")+"</section>";
   }).join("");
   $$(".chip,.cat").forEach(function(c){c.onclick=function(){var e=document.getElementById("s-"+c.dataset.s);if(e)e.scrollIntoView({behavior:"smooth"})}});
@@ -720,12 +722,12 @@ function doSearch(){
   $$(".ph[data-img]",box).forEach(function(el){loadImg(el.dataset.img,el)});
 }
 (function(){var t;$("#sq").addEventListener("input",function(){clearTimeout(t);t=setTimeout(doSearch,120)});$("#sx").onclick=function(){$("#sq").value="";doSearch();$("#sq").focus()}})();
-var FT={wheel:{on:false,days:7,valid:3,w5:45,w10:20,ws:35},outfit:{on:true,disc:10},size:{on:false}},WH=null,USEW=false;
+var FT={wheel:{on:false,days:7,valid:3,w5:45,w10:20,ws:35},outfit:{on:true,disc:10},size:{on:false},newin:{on:true}},WH=null,USEW=false;
 try{WH=JSON.parse(localStorage.getItem("yobe_wh")||"null")}catch(e){}
 function copyCode(c,btn){var ok=function(){if(btn){var o=btn.textContent;btn.textContent="اتنسخ ✓";setTimeout(function(){btn.textContent=o},1800)}toast("اتنسخ الكود")};try{navigator.clipboard.writeText(c).then(ok,function(){fb()})}catch(e){fb()}function fb(){var t=document.createElement("textarea");t.value=c;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();ok()}}
 function whSave(){try{localStorage.setItem("yobe_wh",JSON.stringify(WH))}catch(e){}}
 function mergeFeat(f){f=f||{};var w=f.wheel||{},o=f.outfit||{},z=f.size||{};
- FT={wheel:{on:w.on!==false,days:Math.max(0,+w.days>=0&&w.days!==""&&w.days!=null?+w.days:7),valid:Math.max(1,+w.valid||3),w5:w.w5!=null?+w.w5:45,w10:w.w10!=null?+w.w10:20,ws:w.ws!=null?+w.ws:35},outfit:{on:o.on!==false,disc:o.disc!=null?Math.max(0,Math.min(50,+o.disc)):10},size:{on:z.on!==false}}}
+ FT={wheel:{on:w.on!==false,days:Math.max(0,+w.days>=0&&w.days!==""&&w.days!=null?+w.days:7),valid:Math.max(1,+w.valid||3),w5:w.w5!=null?+w.w5:45,w10:w.w10!=null?+w.w10:20,ws:w.ws!=null?+w.ws:35},outfit:{on:o.on!==false,disc:o.disc!=null?Math.max(0,Math.min(50,+o.disc)):10},size:{on:z.on!==false},newin:{on:!((f.newin||{}).on===false)}}}
 function whLive(){return FT.wheel.on&&WH&&!WH.used&&WH.exp>Date.now()}
 function whNext(){return WH?WH.ts+FT.wheel.days*864e5:0}
 function whCan(){return FT.wheel.on&&Date.now()>=whNext()}

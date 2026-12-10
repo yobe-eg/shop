@@ -427,8 +427,12 @@ function secProducts(id){return allProducts().filter(function(p){return p.sec===
 function saveFav(){try{localStorage.setItem("yobe_fav",JSON.stringify(FAV))}catch(e){}var n=Object.keys(FAV).length;$("#favN").textContent=n;$("#favN").classList.toggle("on",n>0)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.06,rootMargin:"0px 0px -4% 0px"});
 var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$(".chip").forEach(function(c){var on=c.dataset.s===e.target.dataset.sec;c.classList.toggle("on",on);if(on){var box=$("#chips");box.scrollTo({left:c.offsetLeft-box.clientWidth/2+c.clientWidth/2,behavior:"smooth"})}})}})},{rootMargin:"-40% 0px -55% 0px"});
+var ORD_IDS=["smxa8w7q4","jacketsn","smxc0zo9l","shoes","pants","tracks"];
+var ORD_NAMES=["سوت","جواكت","كوت","شوزات","بناطيل","ترنجات"];
+function ordRank(s){var i=ORD_IDS.indexOf(s.id);if(i>=0)return i;i=ORD_NAMES.indexOf(String((s&&s.name)||"").trim());return i>=0?i:-1}
+function orderSecs(list){return list.map(function(s,i){return{s:s,i:i,r:ordRank(s)}}).sort(function(a,b){var ra=a.r<0?1000+a.i:a.r,rb=b.r<0?1000+b.i:b.r;return ra-rb}).map(function(x){return x.s})}
 function render(){
-  var secs=S.sections.filter(function(s){return !s.hidden});
+  var secs=orderSecs(S.sections.filter(function(s){return !s.hidden}));
   $("#chips").innerHTML=secs.map(function(s){return "<button class='chip' data-s='"+esc(s.id)+"'>"+esc(s.name)+"</button>"}).join("");
   $("#catGrid").innerHTML=secs.map(function(s){var ps=secProducts(s.id),cover=ps.filter(function(p){return p.badge!=="out"})[0]||ps[0],ids=(CYC_SECS[s.id]||CYC_NAMES.test(s.name||""))?ps.map(function(p){return p.id}).join(","):"";
     return "<div class='cat' data-s='"+esc(s.id)+"' data-ids='"+esc(ids)+"'><div class='ph' "+(cover?"data-img='"+esc(cover.id)+"'":"")+"><span class='y'>Y</span></div><div class='t'>"+esc(s.name)+"<small>"+ps.length+" قطعة</small></div></div>"}).join("");

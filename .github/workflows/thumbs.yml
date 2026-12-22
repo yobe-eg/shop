@@ -1,0 +1,41 @@
+name: thumbnails
+
+# Keeps thumbs/ and thumbs/s/ in sync with the shop data in Firebase, so products
+# added from the admin panel get their optimised thumbnails automatically.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "thumbs/**"
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thumbnails
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - run: python3 tools/mkthumbs.py
+      - name: Commit new thumbnails
+        run: |
+          git config user.name "yobe-thumbs"
+          git config user.email "thumbs@users.noreply.github.com"
+          git add thumbs
+          if git diff --cached --quiet; then
+            echo "no new thumbnails"
+          else
+            git commit -m "thumbs: add missing sizes"
+            git push
+          fi

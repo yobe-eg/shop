@@ -526,7 +526,7 @@ if("IntersectionObserver" in window){
     for(var i=0;i<es.length;i++){var t=es[i];
       if(t.isIntersecting){IMGIO.unobserve(t.target);var pid=t.target.__pimg;if(pid){t.target.__pimg=null;loadImgNow(pid,t.target,0)}}
     }
-  },{rootMargin:"700px 0px"});
+  },{rootMargin:"700px 700px"});
 }
 function imgSizes(el){
   try{if(el.closest&&el.closest("#shP"))return "100vw"}catch(e){}
@@ -536,7 +536,8 @@ function imgSizes(el){
 function setImg(el,src,prio,id){var im=el.querySelector("img");if(!src){if(im&&im.parentNode)im.parentNode.removeChild(im);el.classList.remove("ld");var y0=el.querySelector(".y");if(y0)y0.style.display="";return}if(src.indexOf("data:")!==0&&src.indexOf("v=")<0){src=src+(src.indexOf("?")>-1?"&":"?")+"v="+IMGVER}if(!im){im=document.createElement("img");im.alt="";im.decoding="async";im.loading="eager";if(prio)im.setAttribute("fetchpriority","high");el.insertBefore(im,el.firstChild)}im.onload=function(){el.classList.add("ld")};im.onerror=function(){var s=String(im.getAttribute("src")||"");if(id&&!THUMBBAD[id]&&s.indexOf(THUMB)===0){THUMBBAD[id]=1;delete IMG[id];loadImgFB(id,el)}};var _sz=imgSizes(el);if(id&&src.indexOf(THUMB)===0&&src.indexOf(THUMBS)!==0&&_sz!=="100vw"){var sm=thumbSmall(id);im.__big=0;im.setAttribute("srcset",sm+" 400w, "+src+" 563w");im.setAttribute("sizes",_sz);if(im.getAttribute("src")!==sm)im.src=sm}else{im.removeAttribute("srcset");im.removeAttribute("sizes");if(im.getAttribute("src")!==src)im.src=src}if(im.complete&&im.naturalWidth)el.classList.add("ld");var y=el.querySelector(".y");if(y)y.style.display="none"}
 function loadImgFB(id,el){if(IMG[id]!==undefined){setImg(el,IMG[id],0,id);return}if(!db){setImg(el,"");return}db.ref("shop/img/"+id).once("value").then(function(sn){var v=sn.val();IMG[id]=v||"";setImg(el,v||"",0,id)}).catch(function(){})}
 function loadImgNow(id,el,prio){if(IMG[id]!==undefined){setImg(el,IMG[id],prio,id);return}if(!THUMBBAD[id]){var u=thumbUrl(id);IMG[id]=u;setImg(el,u,prio,id);return}loadImgFB(id,el)}
-function loadImg(id,el,prio){if(!id)return;if(prio||!IMGIO){loadImgNow(id,el,prio);return}if(el.__pimg===id)return;el.__pimg=id;IMGIO.observe(el)}
+function lazyOk(el){try{return !!(el.closest&&el.closest("#secs,#catGrid,#car,#cats"))}catch(e){return false}}
+function loadImg(id,el,prio){if(!id)return;if(prio||!IMGIO||!lazyOk(el)){loadImgNow(id,el,prio);return}if(el.__pimg===id)return;el.__pimg=id;IMGIO.observe(el)}
 function toggleFav(id){if(FAV[id])delete FAV[id];else{FAV[id]=1;toast("اتضافت للمفضلة")}saveFav();$$(".hrt[data-id='"+id+"']").forEach(function(b){b.classList.toggle("on",!!FAV[id])})}
 $("#favBtn").onclick=function(){openFav()};
 function openFav(){

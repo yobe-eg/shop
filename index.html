@@ -7,6 +7,8 @@
 <meta name="description" content="YOBE بيت الأزياء الحريمي. جواكت، بلوفر، سويتشرتات، جينز، بناطيل، باديهات، ترنجات، شيميزات، شوزات، شنط وبلوزات. اطلبي على واتساب أو احجزي بعربون.">
 <meta name="theme-color" content="#4a0e22">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://majnoon-a3785-default-rtdb.europe-west1.firebasedatabase.app" crossorigin>
+<link rel="dns-prefetch" href="//www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#4a0e22;--bg2:#62162f;--card:#571328;--ac:#f7b4c9;--ac2:#ffd0de;--tx:#fde6ee;--mut:#d596ab;--line:#7a2a45;--rgb:247,180,201;--ok:#7fd18b;--bad:#e57373}
@@ -514,11 +516,27 @@ function cardHtml(p,i){
 }
 var IMGVER=Date.now();
 var THUMB="thumbs/",THUMBVER="20261210b";
+var THUMBS="thumbs/s/",THUMBVER2="20261222";
 function thumbUrl(id){return THUMB+encodeURIComponent(id)+".webp?v="+THUMBVER}
+function thumbSmall(id){return THUMBS+encodeURIComponent(id)+".webp?v="+THUMBVER2}
 var THUMBBAD={};
-function setImg(el,src,prio,id){var im=el.querySelector("img");if(!src){if(im&&im.parentNode)im.parentNode.removeChild(im);el.classList.remove("ld");var y0=el.querySelector(".y");if(y0)y0.style.display="";return}if(src.indexOf("data:")!==0&&src.indexOf("v=")<0){src=src+(src.indexOf("?")>-1?"&":"?")+"v="+IMGVER}if(!im){im=document.createElement("img");im.alt="";im.decoding="async";im.loading=prio?"eager":"lazy";if(prio)im.setAttribute("fetchpriority","high");el.insertBefore(im,el.firstChild)}im.onload=function(){el.classList.add("ld")};im.onerror=function(){if(id&&!THUMBBAD[id]&&String(im.getAttribute("src")||"").indexOf(THUMB)===0){THUMBBAD[id]=1;delete IMG[id];loadImgFB(id,el)}};im.src=src;if(im.complete&&im.naturalWidth)el.classList.add("ld");var y=el.querySelector(".y");if(y)y.style.display="none"}
+var IMGIO=null;
+if("IntersectionObserver" in window){
+  IMGIO=new IntersectionObserver(function(es){
+    for(var i=0;i<es.length;i++){var t=es[i];
+      if(t.isIntersecting){IMGIO.unobserve(t.target);var pid=t.target.__pimg;if(pid){t.target.__pimg=null;loadImgNow(pid,t.target,0)}}
+    }
+  },{rootMargin:"700px 0px"});
+}
+function imgSizes(el){
+  try{if(el.closest&&el.closest("#shP"))return "100vw"}catch(e){}
+  if(el.classList&&el.classList.contains("th"))return "54px";
+  return "(max-width:700px) 50vw, 240px";
+}
+function setImg(el,src,prio,id){var im=el.querySelector("img");if(!src){if(im&&im.parentNode)im.parentNode.removeChild(im);el.classList.remove("ld");var y0=el.querySelector(".y");if(y0)y0.style.display="";return}if(src.indexOf("data:")!==0&&src.indexOf("v=")<0){src=src+(src.indexOf("?")>-1?"&":"?")+"v="+IMGVER}if(!im){im=document.createElement("img");im.alt="";im.decoding="async";im.loading="eager";if(prio)im.setAttribute("fetchpriority","high");el.insertBefore(im,el.firstChild)}im.onload=function(){el.classList.add("ld")};im.onerror=function(){var s=String(im.getAttribute("src")||"");if(id&&!THUMBBAD[id]&&s.indexOf(THUMB)===0){THUMBBAD[id]=1;delete IMG[id];loadImgFB(id,el)}};var _sz=imgSizes(el);if(id&&src.indexOf(THUMB)===0&&src.indexOf(THUMBS)!==0&&_sz!=="100vw"){var sm=thumbSmall(id);im.__big=0;im.setAttribute("srcset",sm+" 400w, "+src+" 563w");im.setAttribute("sizes",_sz);if(im.getAttribute("src")!==sm)im.src=sm}else{im.removeAttribute("srcset");im.removeAttribute("sizes");if(im.getAttribute("src")!==src)im.src=src}if(im.complete&&im.naturalWidth)el.classList.add("ld");var y=el.querySelector(".y");if(y)y.style.display="none"}
 function loadImgFB(id,el){if(IMG[id]!==undefined){setImg(el,IMG[id],0,id);return}if(!db){setImg(el,"");return}db.ref("shop/img/"+id).once("value").then(function(sn){var v=sn.val();IMG[id]=v||"";setImg(el,v||"",0,id)}).catch(function(){})}
-function loadImg(id,el,prio){if(!id)return;if(IMG[id]!==undefined){setImg(el,IMG[id],prio,id);return}if(!THUMBBAD[id]){var u=thumbUrl(id);IMG[id]=u;setImg(el,u,prio,id);return}loadImgFB(id,el)}
+function loadImgNow(id,el,prio){if(IMG[id]!==undefined){setImg(el,IMG[id],prio,id);return}if(!THUMBBAD[id]){var u=thumbUrl(id);IMG[id]=u;setImg(el,u,prio,id);return}loadImgFB(id,el)}
+function loadImg(id,el,prio){if(!id)return;if(prio||!IMGIO){loadImgNow(id,el,prio);return}if(el.__pimg===id)return;el.__pimg=id;IMGIO.observe(el)}
 function toggleFav(id){if(FAV[id])delete FAV[id];else{FAV[id]=1;toast("اتضافت للمفضلة")}saveFav();$$(".hrt[data-id='"+id+"']").forEach(function(b){b.classList.toggle("on",!!FAV[id])})}
 $("#favBtn").onclick=function(){openFav()};
 function openFav(){
